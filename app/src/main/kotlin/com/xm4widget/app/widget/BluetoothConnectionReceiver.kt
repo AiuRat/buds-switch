@@ -96,6 +96,11 @@ class BluetoothConnectionReceiver : BroadcastReceiver() {
         prefs.isConnected = true
         AncWidgetProvider.updateAllWidgets(context)
 
+        // Multiple ACL/A2DP/HFP broadcasts fire within milliseconds on connect; run only one RFCOMM sync.
+        if (!SonyHeadphonesController.tryReserveConnectSync()) {
+            return
+        }
+
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {

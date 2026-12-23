@@ -151,7 +151,14 @@ class NothingFrameAccumulator {
 
     fun feed(chunk: ByteArray, length: Int = chunk.size): List<NothingFrame> {
         if (length > 0) {
-            buf.write(chunk, 0, length)
+            val safeLen = length.coerceAtMost(chunk.size)
+            if (buf.size() + safeLen > 4096) {
+                buf.reset()
+                expectedCrc = ByteArray(0)
+            }
+            if (safeLen <= 4096) {
+                buf.write(chunk, 0, safeLen)
+            }
         }
         val out = mutableListOf<NothingFrame>()
         var raw = buf.toByteArray()

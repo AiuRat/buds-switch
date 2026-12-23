@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicLong
 
 data class OperationResult(
     val success: Boolean,
@@ -60,13 +61,26 @@ object SonyHeadphonesController {
     private var warmSession: WarmSession? = null
     private var idleCloseJob: Job? = null
     private var postConnectMonitorJob: Job? = null
-    @Volatile
-    private var lastConnectSyncMs: Long = 0L
+    private val lastConnectSyncMs = AtomicLong(0L)
+    private val lastConnectTriggerMs = AtomicLong(0L)
+
+    /**
+     * Thread-safe debounce for redundant ACL/A2DP/HFP broadcasts fired together on connect.
+     */
+    fun tryReserveConnectSync(minIntervalMs: Long = 2500L): Boolean {
+        val now = System.currentTimeMillis()
+        while (true) {
+            val prev = lastConnectTriggerMs.get()
+            if (prev > 0L && now - prev < minIntervalMs) return false
+            if (lastConnectTriggerMs.compareAndSet(prev, now)) return true
+        }
+    }
 
     suspend fun invalidateSession() = withContext(Dispatchers.IO) {
         postConnectMonitorJob?.cancel()
         postConnectMonitorJob = null
-        lastConnectSyncMs = 0L
+        lastConnectSyncMs.set(0L)
+        lastConnectTriggerMs.set(0L)
         mutex.withLock {
             closeWarmSessionLocked()
         }
@@ -78,10 +92,11 @@ object SonyHeadphonesController {
      */
     suspend fun syncAfterConnectAndMonitor(context: Context) {
         val now = System.currentTimeMillis()
-        if (now - lastConnectSyncMs < 1500L) {
-            return
+        while (true) {
+            val prev = lastConnectSyncMs.get()
+            if (prev > 0L && now - prev < 1500L) return
+            if (lastConnectSyncMs.compareAndSet(prev, now)) break
         }
-        lastConnectSyncMs = now
 
         val appContext = context.applicationContext
         postConnectMonitorJob?.cancel()

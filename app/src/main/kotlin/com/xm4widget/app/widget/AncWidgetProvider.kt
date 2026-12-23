@@ -28,6 +28,7 @@ class AncWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray
     ) {
         val prefs = WidgetPreferences(context)
+        prefs.isBusy = false
         syncConnectionFlag(context, prefs)
         for (appWidgetId in appWidgetIds) {
             renderWidget(context, appWidgetManager, appWidgetId, prefs)

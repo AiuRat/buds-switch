@@ -22,6 +22,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -140,27 +143,7 @@ object AndroidBluetoothConnector {
 
     @SuppressLint("MissingPermission")
     fun isDeviceConnectedNow(context: Context, preferredAddress: String?): Boolean {
-        if (!hasConnectPermission(context)) return false
-        val adapter = getAdapter(context) ?: return false
-        if (!adapter.isEnabled) return false
-
-        if (detectConnectedDevice(context, preferredAddress) != null) {
-            return true
-        }
-
-        val a2dpState = runCatching {
-            adapter.getProfileConnectionState(BluetoothProfile.A2DP)
-        }.getOrDefault(BluetoothProfile.STATE_DISCONNECTED)
-        val hfpState = runCatching {
-            adapter.getProfileConnectionState(BluetoothProfile.HEADSET)
-        }.getOrDefault(BluetoothProfile.STATE_DISCONNECTED)
-
-        if (a2dpState == BluetoothProfile.STATE_DISCONNECTED &&
-            hfpState == BluetoothProfile.STATE_DISCONNECTED
-        ) {
-            return false
-        }
-        return false
+        return detectConnectedDevice(context, preferredAddress) != null
     }
 
     @SuppressLint("MissingPermission")
@@ -290,14 +273,18 @@ private class AndroidRfcommTransport(
     private val socket: BluetoothSocket,
     override val protocolHint: ProtocolVersion
 ) : SonyTransport {
-    private val incoming = Channel<ByteArray>(capacity = Channel.UNLIMITED)
+    private val incoming = Channel<ByteArray>(
+        capacity = 64,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST
+    )
+    private val readerScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @Volatile
     private var closed = false
 
     override val isAlive: Boolean
         get() = !closed && socket.isConnected && !readerJob.isCompleted
 
-    private val readerJob: Job = CoroutineScope(Dispatchers.IO).launch {
+    private val readerJob: Job = readerScope.launch {
         val buf = ByteArray(2048)
         try {
             val stream = socket.inputStream
@@ -334,6 +321,7 @@ private class AndroidRfcommTransport(
     override fun close() {
         closed = true
         readerJob.cancel()
+        readerScope.cancel()
         runCatching { socket.close() }
         incoming.close()
     }
