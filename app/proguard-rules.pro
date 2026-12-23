@@ -1,1 +1,2 @@
 -keep class com.xm4widget.app.widget.** { *; }
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
