@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Buds Switch</string>
+    <string name="widget_name">Шумодав / Прозрачность (2×1)</string>
+    <string name="widget_description">Быстрое переключение режимов шумоподавления для наушников Sony и Nothing</string>
+    <string name="widget_label_anc">Шумодав</string>
+    <string name="widget_label_ambient">Прозр.</string>
+    <string name="widget_label_disconnected">Наушники отключены</string>
+</resources>

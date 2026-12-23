@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Minimalist disconnected earbuds / headphones icon with subtle slash -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M4.5,14v-2a7.5,7.5 0,0 1,12.8 -5.3"
+        android:strokeColor="#8D96A5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.8" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M19.5,12v2.5c0,1.1 -0.9,2 -2,2h-1c-0.55,0 -1,-0.45 -1,-1v-3c0,-0.55 0.45,-1 1,-1h3z"
+        android:strokeColor="#8D96A5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.8" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M4.5,14h2c0.55,0 1,0.45 1,1v3c0,0.55 -0.45,1 -1,1H6c-1.1,0 -2,-0.9 -2,-2v-3z"
+        android:strokeColor="#8D96A5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.8" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M4,4l16,16"
+        android:strokeColor="#8D96A5"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.8" />
+</vector>

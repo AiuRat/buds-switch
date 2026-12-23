@@ -1,0 +1,37 @@
+# Gradle & Kotlin caches
+.gradle/
+.kotlin/
+build/
+app/build/
+
+# Local environment & signing secrets (NEVER commit)
+local.properties
+keystore.properties
+keystore/
+*.jks
+*.keystore
+*.p12
+*.pfx
+.env
+.env.*
+
+# Built artifacts & archives
+*.apk
+*.aab
+*.idsig
+*.zip
+
+# Android Studio / IntelliJ / VS Code
+.idea/
+*.iml
+.vscode/
+*.hprof
+captures/
+.externalNativeBuild/
+.cxx/
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

@@ -1,0 +1,1 @@
+-keep class com.xm4widget.app.widget.** { *; }
