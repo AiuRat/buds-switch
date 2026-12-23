@@ -8,6 +8,15 @@ import com.xm4widget.app.protocol.NcAsmMode
 class WidgetPreferences(context: Context) {
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    init {
+        if (!prefs.getBoolean(KEY_AMBIENT_20_MIGRATED, false)) {
+            prefs.edit()
+                .putInt(KEY_AMBIENT_LEVEL, DEFAULT_AMBIENT_LEVEL)
+                .putBoolean(KEY_AMBIENT_20_MIGRATED, true)
+                .apply()
+        }
+    }
+
     var deviceAddress: String?
         get() = prefs.getString(KEY_DEVICE_ADDRESS, null)
         set(value) = prefs.edit().putString(KEY_DEVICE_ADDRESS, value).apply()
@@ -35,7 +44,7 @@ class WidgetPreferences(context: Context) {
         set(value) = prefs.edit().putString(KEY_CURRENT_MODE, value.name).apply()
 
     var ambientLevel: Int
-        get() = prefs.getInt(KEY_AMBIENT_LEVEL, 20).coerceIn(1, 20)
+        get() = prefs.getInt(KEY_AMBIENT_LEVEL, DEFAULT_AMBIENT_LEVEL).coerceIn(1, 20)
         set(value) = prefs.edit().putInt(KEY_AMBIENT_LEVEL, value.coerceIn(1, 20)).apply()
 
     var focusOnVoice: Boolean
@@ -102,6 +111,8 @@ class WidgetPreferences(context: Context) {
         private const val KEY_SUPPORTS_TRANSPARENCY = "supports_transparency"
         private const val KEY_CURRENT_MODE = "current_mode"
         private const val KEY_AMBIENT_LEVEL = "ambient_level"
+        private const val KEY_AMBIENT_20_MIGRATED = "ambient_20_migrated_v121"
+        private const val DEFAULT_AMBIENT_LEVEL = 20
         private const val KEY_FOCUS_ON_VOICE = "focus_on_voice"
         private const val KEY_TAP_ACTIVE_OFF = "tap_active_off"
         private const val KEY_IS_BUSY = "is_busy"

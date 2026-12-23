@@ -281,9 +281,8 @@ object SonyHeadphonesController {
 
         val battery = if (refreshBattery) adapter.client.readBatteryBestEffort() else prefs.getBattery()
         prefs.currentMode = state.mode
-        if (state.mode == NcAsmMode.AMBIENT_SOUND && state.ambientLevel in 1..20) {
-            prefs.ambientLevel = state.ambientLevel
-        }
+        // Do not overwrite user's saved ambientLevel with firmware replies:
+        // WF-1000XM4 reports 0x0a (10) during automatic Ambient Sound transitions.
         prefs.focusOnVoice = state.focusOnVoice
         prefs.isConnected = true
         if (refreshBattery) prefs.saveBattery(battery)
