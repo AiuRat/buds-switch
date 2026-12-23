@@ -23,6 +23,7 @@ Android-приложение и компактный 2×1 виджет рабо�
 
 ## Структура проекта
 ```text
+├── .github/workflows/android-ci.yml   # CI: unit-тесты и debug-сборка
 ├── app/
 │   ├── build.gradle.kts
 │   └── src/
